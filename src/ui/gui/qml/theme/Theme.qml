@@ -20,41 +20,41 @@ QtObject {
         return 1.0
     }
 
-    // ========== 颜色 ==========
-    // 主色系
-    readonly property color primary: "#165DFF"
-    readonly property color primaryHover: "#4080FF"
-    readonly property color primaryPressed: "#0E42D2"
-    readonly property color primaryLight: "#E8F3FF"      // 浅蓝背景
-    readonly property color primaryText: "#2196F3"       // 蓝色文字
+    // ========== COLORES DE KROVO (tema oscuro morado) ==========
+    // Color principal de la marca (botones, acentos)
+    readonly property color primary: "#8B5CF6"           // morado
+    readonly property color primaryHover: "#A78BFA"      // morado claro (mouse encima)
+    readonly property color primaryPressed: "#7C3AED"    // morado fuerte (presionado)
+    readonly property color primaryLight: "#2A1F4A"      // fondo suave de lo seleccionado
+    readonly property color primaryText: "#A78BFA"       // textos destacados
 
-    // 功能色
-    readonly property color success: "#00B42A"
-    readonly property color successLight: "#E8FFEA"      // 成功浅背景
-    readonly property color successBorder: "#B7EB8F"     // 成功边框
+    // Colores de estado
+    readonly property color success: "#22C55E"          // verde "OK"
+    readonly property color successLight: "#0F2A1A"     // fondo del mensaje OK
+    readonly property color successBorder: "#166534"    // borde del mensaje OK
 
-    readonly property color warning: "#FF7D00"
-    readonly property color warningLight: "#FFF7E8"      // 警告浅背景
-    readonly property color warningBorder: "#FFE58F"     // 警告边框
+    readonly property color warning: "#F59E0B"          // naranja "aviso"
+    readonly property color warningLight: "#2A1F0A"     // fondo del aviso
+    readonly property color warningBorder: "#92400E"    // borde del aviso
 
-    readonly property color error: "#F53F3F"
-    readonly property color errorHover: "#FF7875"        // 错误悬停
-    readonly property color errorLight: "#FFF2F0"        // 错误浅背景
-    readonly property color errorBorder: "#FFCCC7"       // 错误边框
+    readonly property color error: "#EF4444"            // rojo "error"
+    readonly property color errorHover: "#F87171"       // rojo con mouse encima
+    readonly property color errorLight: "#2A1215"       // fondo del error
+    readonly property color errorBorder: "#7F1D1D"      // borde del error
 
-    // 背景色
-    readonly property color background: "#FFFFFF"
-    readonly property color backgroundSecondary: "#F7F8FA"
-    readonly property color backgroundHover: "#F2F3F5"
+    // Fondos
+    readonly property color background: "#0F0F14"          // fondo de la ventana (casi negro)
+    readonly property color backgroundSecondary: "#1A1A24" // tarjetas y cajas
+    readonly property color backgroundHover: "#252533"     // elemento con mouse encima
 
-    // 文字色
-    readonly property color textPrimary: "#1D2129"
-    readonly property color textSecondary: "#4E5969"
-    readonly property color textPlaceholder: "#86909C"
+    // Textos
+    readonly property color textPrimary: "#F4F4F5"      // texto principal (casi blanco)
+    readonly property color textSecondary: "#A1A1AA"    // texto secundario (gris)
+    readonly property color textPlaceholder: "#71717A"  // texto de ejemplo en cajas vacías
 
-    // 边框分割线
-    readonly property color border: "#E5E6EB"
-    readonly property color divider: "#F2F3F5"
+    // Bordes y líneas separadoras
+    readonly property color border: "#2E2E3A"
+    readonly property color divider: "#1F1F29"
 
     // ========== 字体大小 ==========
     readonly property int fontSizeXs: Math.round(10 * scaleFactor)
@@ -79,10 +79,11 @@ QtObject {
     readonly property int radiusXl: 16
 
     // ========== 阴影 ==========
-    readonly property color shadowColor: "#15000000"      // 主阴影色
-    readonly property color shadowLight: "#08000000"      // 轻阴影 (外层)
-    readonly property color shadowMedium: "#06000000"     // 中阴影 (中层)
-    readonly property color shadowSubtle: "#04000000"     // 微阴影 (最外层)
+    // Sombras: los 2 primeros dígitos son la transparencia (00 invisible, FF sólido)
+    readonly property color shadowColor: "#40000000"      // sombra principal
+    readonly property color shadowLight: "#20000000"      // sombra suave (capa exterior)
+    readonly property color shadowMedium: "#18000000"     // sombra media
+    readonly property color shadowSubtle: "#10000000"     // sombra muy sutil
     readonly property int shadowRadius: 12
 
     // ========== 动画 ==========

@@ -8,7 +8,7 @@ import "../components"
 AppWindow {
     id: root
 
-    width: 420
+    width: 500
     height: 520
     minimumWidth: 360
     minimumHeight: 420
