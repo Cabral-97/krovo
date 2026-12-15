@@ -175,7 +175,7 @@
   "settings.wake_word.threads_hint": "Recomendado: número de núcleos del procesador",
   "settings.wake_word.score": "Puntaje de la palabra",
   "settings.wake_word.threshold": "Umbral",
-  "settings.wake_word.hint": "Acepta chino (se convierte a pinyin) e inglés (tokens BPE). Un puntaje más alto se activa con más facilidad; un umbral más bajo es más sensible.",
+  "settings.wake_word.hint": "La palabra de activación de Krovo es fija: di \"Krovo\" para despertarlo. Un puntaje más alto se activa con más facilidad; un umbral más bajo es más sensible.",
   "settings.wake_word.enter_prompt": "Escribe una palabra de activación",
   "settings.wake_word.saved": "Palabra de activación guardada ({lang})",
   "settings.wake_word.save_failed": "No se pudo guardar la palabra de activación: {error}",

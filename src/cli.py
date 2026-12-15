@@ -125,6 +125,29 @@ async def start_app(
                 pass
 
 
+def _set_krovo_icon(qt_app) -> None:
+    """Pone el ícono de Krovo en la ventana y en la barra de tareas de Windows."""
+    from PySide6.QtGui import QIcon
+
+    from src.utils.resource_finder import get_assets_dir
+
+    # 1. En Windows, se presenta como "Krovo" y no como "Python",
+    #    para que la barra de tareas use el ícono de Krovo
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Krovo.Desktop")
+        except Exception:
+            pass
+
+    # 2. Usa el ícono de Krovo (.ico en Windows, .png en los demás sistemas)
+    assets = get_assets_dir()
+    icon_path = assets / ("icon.ico" if sys.platform == "win32" else "icon.png")
+    if icon_path.exists():
+        qt_app.setWindowIcon(QIcon(str(icon_path)))
+
+
 def _run_gui_loop(run_startup, install_signal, sigint_handler) -> int:
     try:
         import qasync
@@ -140,6 +163,7 @@ def _run_gui_loop(run_startup, install_signal, sigint_handler) -> int:
         return 1
     qt_app = QApplication.instance() or QApplication([sys.argv[0]])
     qt_app.setQuitOnLastWindowClosed(False)
+    _set_krovo_icon(qt_app)
     loop = qasync.QEventLoop(qt_app)
     asyncio.set_event_loop(loop)
     install_signal(signal.SIGINT, sigint_handler)

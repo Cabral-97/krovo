@@ -25,7 +25,7 @@ sys.path.insert(0, str(RAIZ))
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
 
 from PySide6.QtCore import QFileSystemWatcher, QObject, QTimer, QUrl, Slot  # noqa: E402
-from PySide6.QtGui import QGuiApplication  # noqa: E402
+from PySide6.QtGui import QGuiApplication, QIcon  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 
 from src.i18n import get_i18n, t  # noqa: E402
@@ -163,6 +163,11 @@ class VistaPrevia:
         ventana.show()
         print("[vista previa] ✅ Ventana cargada")
 
+    def cerrar(self) -> None:
+        """Al salir, no mostrar los avisos de la ventana mientras Qt la borra."""
+        if self._motor:
+            self._motor.warnings.disconnect(self._mostrar_errores)
+
     @staticmethod
     def _mostrar_errores(errores) -> None:
         for error in errores:
@@ -173,6 +178,7 @@ class VistaPrevia:
 def main() -> int:
     app = QGuiApplication(sys.argv)
     app.setApplicationName("Krovo - Vista previa")
+    app.setWindowIcon(QIcon(str(RAIZ / "assets" / "icon.ico")))
 
     # Permite cerrar con Ctrl+C desde la terminal
     signal.signal(signal.SIGINT, lambda *_: app.quit())
@@ -181,6 +187,7 @@ def main() -> int:
     latido.timeout.connect(lambda: None)
 
     vista = VistaPrevia(app)
+    app.aboutToQuit.connect(vista.cerrar)
     vista.cargar()
     print("[vista previa] Edita y guarda cualquier archivo .qml para ver los cambios.")
     print("[vista previa] Para salir: cierra la ventana o presiona Ctrl+C.")

@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from src.constants.constants import AudioConfig
+from src.constants.system import SystemConstants
 from src.logging import get_logger
 from src.utils.config_manager import ConfigManager
 from src.utils.resource_finder import get_resource_root, get_user_keywords_path
@@ -70,9 +71,9 @@ class WakeWordDetector:
             # 2. 加载配置参数
             self._load_config(config)
 
-            # 3. 确定模型路径
+            # 3. Modelo de la palabra fija "Krovo" (se ignora lo que diga la configuración)
             if model_path is None:
-                model_path = config.get_config("WAKE_WORD_OPTIONS.MODEL_PATH", "models")
+                model_path = SystemConstants.WAKE_WORD_MODEL_PATH
 
             self._model_dir = get_resource_root() / model_path
 
@@ -132,6 +133,30 @@ class WakeWordDetector:
             f"KWS配置: 阈值={self._keywords_threshold}, 分数={self._keywords_score}"
         )
 
+    @staticmethod
+    def _ensure_krovo_keywords(keywords_path: Path) -> None:
+        """Asegura que el archivo de palabras clave contenga solo "Krovo".
+
+        Si alguien cambió el archivo o la configuración, aquí se vuelve a escribir
+        "Krovo", así el asistente siempre se despierta con su nombre.
+        """
+        from src.audio_processing.keyword_converters import convert_wake_word
+
+        try:
+            keyword_line, _lang, _model = convert_wake_word(SystemConstants.WAKE_WORD)
+            contenido = keyword_line + "\n"
+            actual = (
+                keywords_path.read_text(encoding="utf-8")
+                if keywords_path.exists()
+                else None
+            )
+            if actual != contenido:
+                keywords_path.parent.mkdir(parents=True, exist_ok=True)
+                keywords_path.write_text(contenido, encoding="utf-8")
+                logger.info("Palabra de activación fijada en: %s", SystemConstants.WAKE_WORD)
+        except Exception as e:
+            logger.error("No se pudo preparar la palabra de activación Krovo: %s", e)
+
     def _load_model(self) -> bool:
         """Load sherpa-onnx KeywordSpotter model."""
         try:
@@ -142,8 +167,9 @@ class WakeWordDetector:
             joiner_path = self._model_dir / "joiner.onnx"
             tokens_path = self._model_dir / "tokens.txt"
 
-            lang = self.config.get_config("WAKE_WORD_OPTIONS.WAKE_WORD_LANG", "zh")
+            lang = SystemConstants.WAKE_WORD_LANG
             keywords_path = get_user_keywords_path(lang)
+            self._ensure_krovo_keywords(keywords_path)
 
             required_files = [
                 encoder_path,

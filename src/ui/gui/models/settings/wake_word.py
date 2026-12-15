@@ -3,6 +3,7 @@
 from PySide6.QtCore import Slot
 
 from src.audio_processing.keyword_converters import convert_wake_word
+from src.constants.system import SystemConstants
 from src.i18n import t
 from src.logging import get_logger
 
@@ -19,8 +20,9 @@ class SettingsWakeWordMixin:
         Args:
             update_preview: 是否立即转换拼音预览（转换可能触发额外 import）
         """
-        self._wake_word = self._get_value("WAKE_WORD_OPTIONS.WAKE_WORD", "")
-        self._wake_word_lang = self._get_value("WAKE_WORD_OPTIONS.WAKE_WORD_LANG", "zh")
+        # La palabra de activación de Krovo es fija: siempre "Krovo"
+        self._wake_word = SystemConstants.WAKE_WORD
+        self._wake_word_lang = SystemConstants.WAKE_WORD_LANG
         if update_preview:
             self._update_wake_word_preview()
         else:
@@ -44,10 +46,8 @@ class SettingsWakeWordMixin:
         return self._wake_word
 
     def _set_wakeWord(self, value: str):
-        if self._wake_word != value:
-            self._wake_word = value
-            self._update_wake_word_preview()
-            self.wakeWordChanged.emit()
+        # Fija: no se puede cambiar. Se ignora cualquier otro valor.
+        return
 
     def _get_wakeWordLang(self) -> str:
         return self._wake_word_lang

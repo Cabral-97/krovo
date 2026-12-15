@@ -74,8 +74,10 @@ ScrollView {
                 TextField {
                     id: wakeWordInput
                     Layout.fillWidth: true
+                    // Palabra fija de Krovo: se muestra pero no se puede editar
                     text: settingsModel ? settingsModel.wakeWord : ""
-                    onTextChanged: if (settingsModel && text !== settingsModel.wakeWord) settingsModel.wakeWord = text
+                    readOnly: true
+                    color: Theme.textPrimary
                     placeholderText: i18n.s["settings.wake_word.placeholder"]
                     font.pixelSize: Theme.fontSizeSm
                     background: Rectangle {
@@ -85,9 +87,9 @@ ScrollView {
                     }
                 }
 
-                // 语言标签
+                // Etiqueta de idioma: oculta, la palabra es fija
                 Rectangle {
-                    visible: settingsModel && settingsModel.wakeWord && settingsModel.wakeWord.length > 0
+                    visible: false
                     width: langLabel.width + 16
                     height: 24
                     radius: Theme.radiusSm
@@ -135,8 +137,9 @@ ScrollView {
                 }
             }
 
-            // 保存按钮
+            // Botón "Guardar palabra": oculto, la palabra es fija
             RowLayout {
+                visible: false
                 Layout.fillWidth: true
                 spacing: Theme.spacingMd
 

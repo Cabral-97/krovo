@@ -11,3 +11,9 @@ class SystemConstants:
     APP_DISPLAY_NAME = "krovo"  # 显示名称（用于窗口标题、Launchpad、安装器 UI）
     APP_VERSION = "2.2.2"
     BOARD_TYPE = "bread-compact-wifi"
+
+    # Palabra de activación FIJA de Krovo (no se puede cambiar desde la configuración).
+    # No hay modelo en español: se usa el modelo en inglés, que reconoce el sonido "kro-vo".
+    WAKE_WORD = "Krovo"
+    WAKE_WORD_LANG = "en"
+    WAKE_WORD_MODEL_PATH = "models/en"
