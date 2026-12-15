@@ -1,4 +1,4 @@
-// 主窗口 - 匹配原布局
+// Ventana principal
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -8,21 +8,21 @@ import "../components"
 AppWindow {
     id: root
 
-    width: 500
+    width: 600
     height: 520
     minimumWidth: 360
     minimumHeight: 420
     title: ""
-    // 由 QmlAppHost.show_root 控制显示；避免 QML 加载瞬间抢焦点
+    // Visibilidad controlada por QmlAppHost.show_root; evita que robe el foco al cargar QML
     visible: false
 
-    // 直接使用 ColumnLayout，不需要额外的 Rectangle 层
-    // AppWindow 已经提供了带圆角的容器
+    // Se usa un ColumnLayout directo (columna), sin un Rectangle extra encima
+    // AppWindow ya da el contenedor con esquinas redondeadas
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-            // 自定义标题栏 - 平台自适应
+            // Barra de título propia: se adapta a Windows / Mac / Linux
             TitleBar {
                 Layout.fillWidth: true
                 showMaximize: true
@@ -39,7 +39,7 @@ AppWindow {
                 }
             }
 
-            // 状态卡片区域
+            // Zona de la tarjeta de estado (parte de arriba)
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -50,7 +50,7 @@ AppWindow {
                     anchors.margins: Theme.spacingMd
                     spacing: Theme.spacingMd
 
-                    // 状态标签
+                    // Etiqueta de estado ("Escuchando...", "Hablando...")
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 40
@@ -66,7 +66,7 @@ AppWindow {
                         }
                     }
 
-                    // 表情显示区域
+                    // Zona de la carita (animación de emociones)
                     Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -92,7 +92,7 @@ AppWindow {
                         }
                     }
 
-                    // 对话 + 音乐行
+                    // Texto de la conversación + línea de música
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 72
@@ -130,7 +130,7 @@ AppWindow {
                 }
             }
 
-            // 按钮区域
+            // Zona de botones (parte de abajo)
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 72
@@ -143,7 +143,7 @@ AppWindow {
                     anchors.bottomMargin: 10
                     spacing: Theme.spacingSm
 
-                    // 手动模式按钮（点击切换录音）
+                    // Botón de modo manual (clic para empezar/parar de grabar)
                     Button {
                         id: manualBtn
                         Layout.preferredWidth: 100
@@ -170,7 +170,7 @@ AppWindow {
                         onClicked: if (eventBridge) eventBridge.onManualToggle()
                     }
 
-                    // 自动模式按钮
+                    // Botón de modo automático
                     Button {
                         id: autoBtn
                         Layout.preferredWidth: 100
@@ -197,7 +197,7 @@ AppWindow {
                         onClicked: if (eventBridge) eventBridge.onAutoStart()
                     }
 
-                    // 打断对话
+                    // Botón para interrumpir la conversación
                     Button {
                         id: abortBtn
                         Layout.preferredWidth: 80
@@ -225,7 +225,7 @@ AppWindow {
                         onClicked: if (eventBridge) eventBridge.onAbort()
                     }
 
-                    // 输入 + 发送
+                    // Caja para escribir + botón Enviar
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 120
@@ -290,7 +290,7 @@ AppWindow {
                         }
                     }
 
-                    // 模式切换
+                    // Botón para cambiar de modo (manual / automático)
                     Button {
                         id: modeBtn
                         Layout.preferredWidth: 80
@@ -318,7 +318,7 @@ AppWindow {
                         onClicked: if (eventBridge) eventBridge.onAutoToggle()
                     }
 
-                    // 参数设置
+                    // Botón de configuración
                     Button {
                         id: settingsBtn
                         Layout.preferredWidth: 80
