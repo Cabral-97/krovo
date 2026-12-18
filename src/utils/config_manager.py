@@ -91,7 +91,7 @@ class ConfigManager:
         },
         "WAKE_WORD_OPTIONS": {
             "USE_WAKE_WORD": True,
-            "MODEL_PATH": "models/en",
+            "MODEL_PATH": "models/es",
             "NUM_THREADS": 5,
             "PROVIDER": "cpu",
             "MAX_ACTIVE_PATHS": 2,
@@ -99,7 +99,7 @@ class ConfigManager:
             "KEYWORDS_THRESHOLD": 0.2,
             "NUM_TRAILING_BLANKS": 1,
             "WAKE_WORD": "Krovo",
-            "WAKE_WORD_LANG": "en",
+            "WAKE_WORD_LANG": "es",
         },
         "CAMERA": {
             "camera_index": 0,

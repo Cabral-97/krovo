@@ -1,4 +1,5 @@
 import asyncio
+import json
 import threading
 import time
 from collections import deque
@@ -11,7 +12,7 @@ from src.constants.constants import AudioConfig
 from src.constants.system import SystemConstants
 from src.logging import get_logger
 from src.utils.config_manager import ConfigManager
-from src.utils.resource_finder import get_resource_root, get_user_keywords_path
+from src.utils.resource_finder import get_resource_root
 
 logger = get_logger()
 
@@ -44,20 +45,15 @@ class WakeWordDetector:
         self.enabled = False
         self._model_loaded = False
         self._model_dir: Path | None = None
-        self._keyword_spotter = None
-        self._stream = None
+        self._keyword_spotter = None  # modelo de Vosk
+        self._stream = None  # reconocedor de Vosk (voz → texto)
+        self._triggers_seen = 0  # cuántos "Krovo" ya se contaron en la frase actual
 
-        # 添加锁保护 sherpa-onnx 对象的访问
+        # Protege el acceso al modelo desde varios hilos
         self._onnx_lock = threading.Lock()
         self._stopping = False  # 标记是否正在停止
 
         self._sample_rate = self.audio_config.INPUT_SAMPLE_RATE
-        self._num_threads = 4
-        self._provider = "cpu"
-        self._max_active_paths = 2
-        self._keywords_score = 1.8
-        self._keywords_threshold = 0.2
-        self._num_trailing_blanks = 1
 
     async def initialize(self, model_path: str | None = None) -> bool:
         try:
@@ -103,143 +99,39 @@ class WakeWordDetector:
             return False
 
     def _load_config(self, config: ConfigManager):
-        self._num_threads = config.get_config("WAKE_WORD_OPTIONS.NUM_THREADS", 4)
-        self._provider = config.get_config("WAKE_WORD_OPTIONS.PROVIDER", "cpu")
-        self._max_active_paths = config.get_config(
-            "WAKE_WORD_OPTIONS.MAX_ACTIVE_PATHS", 2
-        )
-        self._keywords_score = config.get_config(
-            "WAKE_WORD_OPTIONS.KEYWORDS_SCORE", 1.8
-        )
-        self._keywords_threshold = config.get_config(
-            "WAKE_WORD_OPTIONS.KEYWORDS_THRESHOLD", 0.2
-        )
-        self._num_trailing_blanks = config.get_config(
-            "WAKE_WORD_OPTIONS.NUM_TRAILING_BLANKS", 1
-        )
-
-        # Validate
-        if not 0.1 <= self._keywords_threshold <= 1.0:
-            logger.warning(
-                f"关键词阈值 {self._keywords_threshold} 超出范围，重置为0.25"
-            )
-            self._keywords_threshold = 0.25
-
-        if not 0.1 <= self._keywords_score <= 10.0:
-            logger.warning(f"关键词分数 {self._keywords_score} 超出范围，重置为2.0")
-            self._keywords_score = 2.0
-
-        logger.debug(
-            f"KWS配置: 阈值={self._keywords_threshold}, 分数={self._keywords_score}"
-        )
-
-    @staticmethod
-    def _ensure_krovo_keywords(keywords_path: Path) -> None:
-        """Asegura que el archivo de palabras clave contenga solo "Krovo".
-
-        Si alguien cambió el archivo o la configuración, aquí se vuelve a escribir
-        "Krovo", así el asistente siempre se despierta con su nombre.
-        """
-        from src.audio_processing.keyword_converters import convert_wake_word
-
-        try:
-            keyword_line, _lang, _model = convert_wake_word(SystemConstants.WAKE_WORD)
-            contenido = keyword_line + "\n"
-            actual = (
-                keywords_path.read_text(encoding="utf-8")
-                if keywords_path.exists()
-                else None
-            )
-            if actual != contenido:
-                keywords_path.parent.mkdir(parents=True, exist_ok=True)
-                keywords_path.write_text(contenido, encoding="utf-8")
-                logger.info("Palabra de activación fijada en: %s", SystemConstants.WAKE_WORD)
-        except Exception as e:
-            logger.error("No se pudo preparar la palabra de activación Krovo: %s", e)
+        # Con Vosk no hay ajustes de sensibilidad: la palabra se reconoce como texto.
+        logger.debug("Detector de Krovo: motor Vosk (español)")
 
     def _load_model(self) -> bool:
-        """Load sherpa-onnx KeywordSpotter model."""
+        """Carga el modelo de voz en español de Vosk (funciona sin internet)."""
         try:
-            import sherpa_onnx
+            from vosk import Model, SetLogLevel
 
-            encoder_path = self._model_dir / "encoder.onnx"
-            decoder_path = self._model_dir / "decoder.onnx"
-            joiner_path = self._model_dir / "joiner.onnx"
-            tokens_path = self._model_dir / "tokens.txt"
-
-            lang = SystemConstants.WAKE_WORD_LANG
-            keywords_path = get_user_keywords_path(lang)
-            self._ensure_krovo_keywords(keywords_path)
-
-            required_files = [
-                encoder_path,
-                decoder_path,
-                joiner_path,
-                tokens_path,
-                keywords_path,
-            ]
-            for file_path in required_files:
-                if not file_path.exists():
-                    logger.error(f"模型文件不存在: {file_path}")
-                    return False
-
-            # Windows: sherpa-onnx C++ 用 std::ifstream(narrow_char*) 读取 tokens.txt，
-            # 路径含非 ASCII 字符时 GBK 代码页会吞掉反斜杠导致打开失败。
-            # 将 tokens.txt 复制到 ASCII 安全路径的用户目录下。
-            tokens_path = self._ensure_ascii_path(tokens_path, lang)
-
-            logger.info(f"加载 KeywordSpotter 模型: {self._model_dir}")
-
+            SetLogLevel(-1)  # sin mensajes internos de Vosk en la consola
+            logger.info("Cargando modelo de voz en español (Vosk): %s", self._model_dir)
             with self._onnx_lock:
-                self._keyword_spotter = sherpa_onnx.KeywordSpotter(
-                    tokens=str(tokens_path),
-                    encoder=str(encoder_path),
-                    decoder=str(decoder_path),
-                    joiner=str(joiner_path),
-                    keywords_file=str(keywords_path),
-                    num_threads=self._num_threads,
-                    sample_rate=self._sample_rate,
-                    feature_dim=80,
-                    max_active_paths=self._max_active_paths,
-                    keywords_score=self._keywords_score,
-                    keywords_threshold=self._keywords_threshold,
-                    num_trailing_blanks=self._num_trailing_blanks,
-                    provider=self._provider,
-                )
-
-            logger.info("KeywordSpotter 模型加载成功")
+                self._keyword_spotter = Model(str(self._model_dir))
+            logger.info("Modelo de voz en español cargado")
             return True
 
         except ImportError as e:
-            logger.error(f"sherpa_onnx 导入失败: {e}", exc_info=True)
+            logger.error("No está instalada la librería vosk: %s", e, exc_info=True)
             return False
         except Exception as e:
-            logger.error(f"加载模型失败: {e}", exc_info=True)
+            logger.error("No se pudo cargar el modelo de voz: %s", e, exc_info=True)
             return False
 
+    def _create_recognizer(self):
+        """Crea un reconocedor nuevo de Vosk (convierte la voz en texto)."""
+        from vosk import KaldiRecognizer
+
+        return KaldiRecognizer(self._keyword_spotter, self._sample_rate)
+
     @staticmethod
-    def _ensure_ascii_path(file_path: Path, lang: str) -> Path:
-        """On Windows, copy file to an ASCII-safe path if needed.
-
-        sherpa-onnx reads tokens.txt via std::ifstream with narrow char paths.
-        Under GBK code page, UTF-8 encoded non-ASCII directory names corrupt
-        the path (certain trailing bytes consume the backslash separator).
-        """
-        import sys
-
-        if sys.platform != "win32":
-            return file_path
-
-        if str(file_path).isascii():
-            return file_path
-
-        import shutil
-
-        safe_dir = get_user_keywords_path(lang).parent
-        safe_path = safe_dir / file_path.name
-        shutil.copy2(file_path, safe_path)
-        logger.debug(f"已复制 {file_path.name} 到 ASCII 安全路径: {safe_path}")
-        return safe_path
+    def _count_triggers(text: str) -> int:
+        """Cuenta cuántas veces aparece "Krovo" (escrito por Vosk como crow/grow)."""
+        triggers = SystemConstants.WAKE_WORD_TRIGGERS
+        return sum(1 for word in text.split() if word in triggers)
 
     def _release_model(self):
         if not self._model_loaded:
@@ -251,14 +143,12 @@ class WakeWordDetector:
                 self._keyword_spotter = None
                 self._stream = None
 
-                # 必须先释放 spotter，再释放 stream。
-                # KeywordSpotter 在 C++ 层拥有 stream 的所有权，
-                # 反序释放会导致 spotter 析构时 double free stream。
-                if spotter is not None:
-                    del spotter
-
+                # Primero el reconocedor y después el modelo que usa
                 if stream is not None:
                     del stream
+
+                if spotter is not None:
+                    del spotter
 
                 self._model_loaded = False
                 logger.debug("模型资源已释放")
@@ -348,8 +238,9 @@ class WakeWordDetector:
             with self._queue_lock:
                 self._audio_queue = deque(maxlen=100)
 
-            # Create detection stream
-            self._stream = self._keyword_spotter.create_stream()
+            # Reconocedor de voz nuevo para esta sesión de escucha
+            self._stream = self._create_recognizer()
+            self._triggers_seen = 0
 
             # Register as audio listener
             self.audio_codec.add_audio_listener(self)
@@ -488,16 +379,24 @@ class WakeWordDetector:
         with self._onnx_lock:
             if self._stopping or self._stream is None or self._keyword_spotter is None:
                 return False
-            # Native inference exceptions belong to the loop's error policy.
-            self._stream.accept_waveform(
-                sample_rate=self._sample_rate, waveform=audio_data
-            )
-            if self._keyword_spotter.is_ready(self._stream):
-                self._keyword_spotter.decode_stream(self._stream)
-                result = self._keyword_spotter.get_result(self._stream)
-                if result:
-                    detected_result = result
-                    self._keyword_spotter.reset_stream(self._stream)
+            # Vosk recibe audio de 16 bits; Krovo lo tiene en decimales (-1.0 a 1.0)
+            pcm = (np.clip(audio_data, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
+
+            # Vosk va escribiendo lo que oye. Cada vez que aparece un "Krovo"
+            # nuevo (crow/grow) en el texto, Krovo se despierta.
+            if self._stream.AcceptWaveform(pcm):
+                # Terminó una frase: se revisa el texto final y se empieza de cero
+                texto = json.loads(self._stream.Result()).get("text", "")
+                if self._count_triggers(texto) > self._triggers_seen:
+                    detected_result = SystemConstants.WAKE_WORD.upper()
+                self._triggers_seen = 0
+            else:
+                # Frase en curso: texto parcial
+                texto = json.loads(self._stream.PartialResult()).get("partial", "")
+                encontrados = self._count_triggers(texto)
+                if encontrados > self._triggers_seen:
+                    detected_result = SystemConstants.WAKE_WORD.upper()
+                    self._triggers_seen = encontrados
         if detected_result is not None:
             await self._handle_detection(detected_result)
         return True
@@ -509,6 +408,7 @@ class WakeWordDetector:
             return
 
         self._last_detection_time = current_time
+        logger.info("Palabra de activación detectada: %s", result)
 
         # 短暂暂停检测，让打断流程完成，避免旧音频触发重复检测
         self._paused = True

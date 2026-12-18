@@ -23,6 +23,8 @@ dependencies = [
     "openai>=1.0.0",
     "sherpa-onnx>=1.12.26",
     "sherpa-onnx-core>=1.12.26; sys_platform != 'win32'",
+    # Palabra de activación "Krovo": reconocedor de voz en español sin internet
+    "vosk>=0.3.45",
     # 图像处理
     "opencv-python-headless>=4.9.0",
     "pillow>=10.0.0",

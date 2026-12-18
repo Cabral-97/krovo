@@ -105,13 +105,13 @@ ScrollView {
                 }
             }
 
-            // 预览区域
+            // Vista previa de "tokens": oculta, era del modelo anterior (Krovo usa Vosk)
             Rectangle {
                 Layout.fillWidth: true
                 height: previewLayout.height + 20
                 color: Theme.backgroundSecondary
                 radius: Theme.radiusSm
-                visible: settingsModel && settingsModel.wakeWordPreview && settingsModel.wakeWordPreview.length > 0
+                visible: false
 
                 ColumnLayout {
                     id: previewLayout
@@ -170,15 +170,18 @@ ScrollView {
             }
         }
 
-        // 分隔线
+        // Línea separadora: oculta junto con los parámetros de abajo
         Rectangle {
+            visible: false
             Layout.fillWidth: true
             height: 1
             color: Theme.divider
         }
 
-        // 检测参数
+        // Parámetros de detección (hilos, puntaje, umbral): ocultos,
+        // eran del modelo anterior y con Vosk no tienen efecto
         ColumnLayout {
+            visible: false
             Layout.fillWidth: true
             spacing: Theme.spacingMd
 

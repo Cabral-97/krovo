@@ -175,7 +175,7 @@
   "settings.wake_word.threads_hint": "Recommended: CPU core count",
   "settings.wake_word.score": "Keyword Score",
   "settings.wake_word.threshold": "Threshold",
-  "settings.wake_word.hint": "Krovo's wake word is fixed: say \"Krovo\" to wake it up. Higher score triggers more easily; lower threshold is more sensitive.",
+  "settings.wake_word.hint": "Krovo's wake word is fixed: say \"Krovo\" to wake it up. It works offline, using a Spanish speech recognizer.",
   "settings.wake_word.enter_prompt": "Please enter a wake word",
   "settings.wake_word.saved": "Wake word saved ({lang})",
   "settings.wake_word.save_failed": "Failed to save wake word: {error}",

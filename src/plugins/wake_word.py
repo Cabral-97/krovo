@@ -143,7 +143,10 @@ class WakeWordPlugin(Plugin):
 
     async def _on_detected(self, wake_word, full_text):
         try:
-            await self._cmd.wake()
+            await self._cmd.wake()  # espera a que Krovo esté conectado y escuchando
+            from src.utils.wake_sound import play_wake_sound
+
+            play_wake_sound()  # "ding": ya puedes hablar
         except Exception as exc:
             logger.error("处理唤醒词检测失败: %s", exc, exc_info=True)
 

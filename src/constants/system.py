@@ -13,7 +13,10 @@ class SystemConstants:
     BOARD_TYPE = "bread-compact-wifi"
 
     # Palabra de activación FIJA de Krovo (no se puede cambiar desde la configuración).
-    # No hay modelo en español: se usa el modelo en inglés, que reconoce el sonido "kro-vo".
+    # Se detecta con Vosk, un reconocedor de voz en español que funciona sin internet.
     WAKE_WORD = "Krovo"
-    WAKE_WORD_LANG = "en"
-    WAKE_WORD_MODEL_PATH = "models/en"
+    # Cuando dices "Krovo", Vosk lo escribe como "grow" o "crow" (probado con grabaciones
+    # reales: casi nunca aparecen en una conversación normal en español).
+    WAKE_WORD_TRIGGERS = ["crow", "grow"]
+    WAKE_WORD_LANG = "es"
+    WAKE_WORD_MODEL_PATH = "models/es"
